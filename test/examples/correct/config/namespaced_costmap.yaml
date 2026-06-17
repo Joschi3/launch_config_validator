@@ -1,0 +1,66 @@
+# a named namespace key (e.g. '/athena') at the root may act as a
+# namespace container that groups nested node configs, just like '/**'.
+/athena:
+    global_costmap:
+        global_costmap:
+            ros__parameters:
+                update_frequency: 1.0
+                publish_frequency: 2.0
+                global_frame: map
+                robot_base_frame: base_link
+                robot_radius: 0.22295
+                static_map: true
+                transform_tolerance: 0.5
+                resolution: 0.05
+                height: 20
+                width: 20
+                track_unknown_space: true
+                unknown_cost_value: 255
+                rolling_window: true
+                trinary_costmap: false
+                plugins: ["static_layer", "inflation_layer"]
+
+                static_layer:
+                    plugin: "nav2_costmap_2d::StaticLayer"
+                    enabled: True
+                    footprint_clearing_enabled: True
+                    restore_cleared_footprint: True
+                    subscribe_to_updates: True
+                    map_subscribe_transient_local: False
+                    transform_tolerance: 0.0
+                    map_topic: "$(var global_ns)/occupancy_grid_map"
+
+                inflation_layer:
+                    enabled: true
+                    plugin: "nav2_costmap_2d::InflationLayer"
+                    cost_scaling_factor: 5.0
+                    inflation_radius: 0.5
+
+                always_send_full_costmap: true
+
+    local_costmap:
+        local_costmap:
+            ros__parameters:
+                enabled: false
+                update_frequency: 5.0
+                publish_frequency: 5.0
+                global_frame: odom
+                robot_base_frame: base_link
+                robot_radius: 0.22295
+                resolution: 0.05
+                height: 5
+                width: 5
+                track_unknown_space: false
+                rolling_window: true
+                trinary_costmap: False
+                plugins: ["obstacle_layer", "inflation_layer"]
+
+                obstacle_layer:
+                    plugin: "nav2_costmap_2d::ObstacleLayer"
+                    observation_sources: ""
+                inflation_layer:
+                    enabled: false
+                    plugin: "nav2_costmap_2d::InflationLayer"
+                    cost_scaling_factor: 3.0
+                    inflation_radius: 0.7
+                always_send_full_costmap: false
