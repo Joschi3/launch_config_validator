@@ -70,8 +70,11 @@
   },
   "patternProperties": {
     "^(?!ros__parameters$)[a-zA-Z0-9_/]+$": {
-      "description": "Configuration for a specific ROS 2 node name at the root level (e.g., 'planner_server' or '/namespace/node_name'). The negative lookahead prevents matching 'ros__parameters'.",
-      "$ref": "#/definitions/NodeConfigContent"
+      "description": "A root-level key that is either a specific ROS 2 node config (with 'ros__parameters', e.g. 'planner_server') or a namespace container grouping nested node configs (e.g. '/athena' holding 'global_costmap', 'local_costmap'). The negative lookahead prevents matching 'ros__parameters'.",
+      "anyOf": [
+        {"$ref": "#/definitions/NodeConfigContent"},
+        {"$ref": "#/definitions/WildcardConfigContent"}
+      ]
     }
   },
   "additionalProperties": false
