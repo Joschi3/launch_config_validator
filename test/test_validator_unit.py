@@ -338,6 +338,57 @@ class ValidatorUnitTests(TestCase):
         self.assertEqual(1, len(issues))
         self.assertIn("at ['launch']", issues[0].message)
 
+    def test_named_namespace_root_key_is_accepted(self) -> None:
+        # Regression: a named namespace key (e.g. '/athena') at the root may
+        # group nested node configs, just like the '/**' wildcard. Previously
+        # the schema required 'ros__parameters' directly under any named root
+        # key and rejected this valid layout.
+        data = {
+            "/athena": {
+                "global_costmap": {
+                    "global_costmap": {
+                        "ros__parameters": {"update_frequency": 1.0},
+                    }
+                },
+                "local_costmap": {
+                    "local_costmap": {
+                        "ros__parameters": {"update_frequency": 5.0},
+                    }
+                },
+            }
+        }
+        issues = val.validate_with_schema(
+            data=data,
+            schema=val.CONFIG_SCHEMA,
+            path=Path("namespaced_costmap.yaml"),
+            schema_name="config-schema",
+        )
+        self.assertEqual([], issues)
+
+    def test_named_node_root_key_is_accepted(self) -> None:
+        # A plain node config at the root (with ros__parameters) still validates.
+        data = {"planner_server": {"ros__parameters": {"expected_frequency": 20.0}}}
+        issues = val.validate_with_schema(
+            data=data,
+            schema=val.CONFIG_SCHEMA,
+            path=Path("planner.yaml"),
+            schema_name="config-schema",
+        )
+        self.assertEqual([], issues)
+
+    def test_string_node_block_is_rejected(self) -> None:
+        # The namespace-container fallback must not swallow real shape errors:
+        # a node config value must still be an object, never a bare string.
+        data = {"planner_server": "should_be_an_object"}
+        issues = val.validate_with_schema(
+            data=data,
+            schema=val.CONFIG_SCHEMA,
+            path=Path("planner.yaml"),
+            schema_name="config-schema",
+        )
+        self.assertEqual(1, len(issues))
+        self.assertIn("config-schema validation error", issues[0].message)
+
     def test_check_files_no_input(self) -> None:
         exit_code = val.check_files([], verbose=True)
         self.assertEqual(0, exit_code)
