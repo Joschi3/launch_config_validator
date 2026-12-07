@@ -238,6 +238,15 @@ class ValidatorUnitTests(TestCase):
         )
         self.assertFalse(issues)
 
+    def test_check_config_semantics_accepts_a_file_the_build_configures(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = Path(tmp) / "config.yaml"
+            (Path(tmp) / "generated.yaml.in").write_text("a: 1\n", encoding="utf-8")
+            issues = val.check_config_semantics(
+                cfg, {"a": "generated.yaml"}, isolated_ci=False
+            )
+            self.assertFalse(issues)
+
     def test_classify_files_and_empty_yaml(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             config_dir = Path(tmp) / "config"

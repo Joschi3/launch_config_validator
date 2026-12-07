@@ -393,6 +393,11 @@ def looks_like_path(value: str) -> bool:
     return False
 
 
+def file_exists_or_is_configured(path: Path) -> bool:
+    """A file, or one the build generates from its CMake configure_file template <file>.in."""
+    return path.is_file() or path.with_name(path.name + ".in").is_file()
+
+
 def make_path_relative_to_file(resolved: str, current_file: Path) -> Path:
     p = Path(resolved)
     if p.is_absolute():
@@ -585,7 +590,7 @@ def check_launch_semantics(path: Path, data: Any, isolated_ci: bool) -> list[Iss
                     continue
 
                 inc_path = make_path_relative_to_file(resolved, path)
-                if not inc_path.is_file() and not isolated_ci:
+                if not file_exists_or_is_configured(inc_path) and not isolated_ci:
                     suggestion = suggest_similar_path(inc_path)
                     hint = f" (closest match: {suggestion})" if suggestion else ""
                     message = f"Included launch file does not exist: {inc_path}{hint}"
@@ -600,7 +605,7 @@ def check_launch_semantics(path: Path, data: Any, isolated_ci: bool) -> list[Iss
             if "$(var" in resolved or "$(" in resolved:
                 continue
             cfg_path = make_path_relative_to_file(resolved, path)
-            if not cfg_path.is_file() and not isolated_ci:
+            if not file_exists_or_is_configured(cfg_path) and not isolated_ci:
                 suggestion = suggest_similar_path(cfg_path)
                 hint = f" (closest match: {suggestion})" if suggestion else ""
                 issues.append(
@@ -636,7 +641,7 @@ def check_config_semantics(path: Path, data: Any, isolated_ci: bool) -> list[Iss
             continue
 
         cfg_path = make_path_relative_to_file(resolved, path)
-        if not cfg_path.is_file() and not isolated_ci:
+        if not file_exists_or_is_configured(cfg_path) and not isolated_ci:
             issues.append(Issue(path, f"Referenced file does not exist: {cfg_path}"))
 
     return issues
