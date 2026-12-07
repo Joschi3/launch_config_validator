@@ -374,6 +374,21 @@ class ValidatorUnitTests(TestCase):
         )
         self.assertEqual([], issues)
 
+    def test_substitution_root_key_is_accepted(self) -> None:
+        # A file loaded with allow_substs may key its configs by a launch argument
+        data = {
+            "$(var global_ns)": {
+                "planner_server": {"ros__parameters": {"expected_frequency": 20.0}}
+            }
+        }
+        issues = val.validate_with_schema(
+            data=data,
+            schema=val.CONFIG_SCHEMA,
+            path=Path("planner.yaml"),
+            schema_name="config-schema",
+        )
+        self.assertEqual([], issues)
+
     def test_named_node_root_key_is_accepted(self) -> None:
         # A plain node config at the root (with ros__parameters) still validates.
         data = {"planner_server": {"ros__parameters": {"expected_frequency": 20.0}}}

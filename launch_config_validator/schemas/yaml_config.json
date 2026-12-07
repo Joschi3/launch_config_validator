@@ -46,7 +46,7 @@
         }
       },
       "patternProperties": {
-        "^(?!ros__parameters$)[a-zA-Z0-9_/]+$": {
+        "^(?!ros__parameters$)([a-zA-Z0-9_/]|\\$\\([^()]+\\))+$": {
           "description": "Configuration block for a named ROS 2 node, nested under '/**' for global scope.",
           "anyOf": [
              {"$ref": "#/definitions/NodeConfigContent"},
@@ -69,7 +69,7 @@
     }
   },
   "patternProperties": {
-    "^(?!ros__parameters$)[a-zA-Z0-9_/]+$": {
+    "^(?!ros__parameters$)([a-zA-Z0-9_/]|\\$\\([^()]+\\))+$": {
       "description": "A root-level key that is either a specific ROS 2 node config (with 'ros__parameters', e.g. 'planner_server') or a namespace container grouping nested node configs (e.g. '/athena' holding 'global_costmap', 'local_costmap'). The negative lookahead prevents matching 'ros__parameters'.",
       "anyOf": [
         {"$ref": "#/definitions/NodeConfigContent"},
